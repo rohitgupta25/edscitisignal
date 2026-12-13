@@ -8,6 +8,12 @@
       "operation": "create",
       "preview": true,
       "conditionalWriteVerified": true
+    },
+    {
+      "path": "/drafts/shop-by-budget.html",
+      "operation": "create",
+      "preview": true,
+      "conditionalWriteVerified": true
     }
   ]
 }

@@ -1,0 +1,19 @@
+{
+  "organization": "rohitgupta25",
+  "repository": "edscitisignal",
+  "branch": "main",
+  "documents": [
+    {
+      "path": "/drafts/product-compare.html",
+      "operation": "create",
+      "preview": true,
+      "conditionalWriteVerified": true
+    },
+    {
+      "path": "/drafts/shop-by-budget.html",
+      "operation": "create",
+      "preview": true,
+      "conditionalWriteVerified": true
+    }
+  ]
+}

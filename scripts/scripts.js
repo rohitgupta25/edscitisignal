@@ -43,6 +43,29 @@ function buildHeroBlock(main) {
 }
 
 /**
+ * Builds a synthetic product-details block for dynamic product routes when
+ * no authored content exists for the resolved path.
+ * @param {Element} main The container element
+ */
+function buildProductDetailsAutoBlock(main) {
+  const isDynamicProductPath = /\/products\/[^/]+\/[^/]+\/?$/.test(window.location.pathname);
+  if (!isDynamicProductPath || main.querySelector('.product-details')) {
+    return;
+  }
+
+  const hasRenderableContent = main.querySelector(':scope > div > *');
+  if (hasRenderableContent) {
+    return;
+  }
+
+  const section = main.querySelector(':scope > div') || document.createElement('div');
+  if (!section.parentElement) {
+    main.append(section);
+  }
+  section.append(buildBlock('product-details', { elems: [''] }));
+}
+
+/**
  * load fonts.css and set a session storage flag
  */
 async function loadFonts() {
@@ -60,6 +83,8 @@ async function loadFonts() {
  */
 function buildAutoBlocks(main) {
   try {
+    buildProductDetailsAutoBlock(main);
+
     // auto block `*/fragments/*` references
     const fragments = main.querySelectorAll('a[href*="/fragments/"]');
     if (fragments.length > 0) {

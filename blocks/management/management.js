@@ -1,6 +1,7 @@
 import { readBlockConfig } from '../../scripts/aem.js';
 
 const DEFAULT_SOURCE = '/management.json';
+const PAGE_SIZE = 10;
 const PROJECT_NAME_KEYS = ['project name', 'project-name', 'project_name', 'projectname'];
 const TASK_NAME_KEYS = ['task name', 'task-name', 'task_name', 'taskname'];
 
@@ -123,6 +124,95 @@ function createCard(row) {
   return article;
 }
 
+function createPaginationButton(label, page, isCurrent) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = `management__pager-btn${isCurrent ? ' is-active' : ''}`;
+  button.textContent = label;
+  button.setAttribute('aria-label', `Go to page ${page}`);
+  button.dataset.page = String(page);
+  if (isCurrent) {
+    button.setAttribute('aria-current', 'page');
+  }
+  return button;
+}
+
+function renderPaginatedList(block, rows) {
+  let currentPage = 1;
+  const totalPages = Math.ceil(rows.length / PAGE_SIZE);
+
+  const list = document.createElement('div');
+  list.className = 'management__list';
+
+  const pager = document.createElement('nav');
+  pager.className = 'management__pagination';
+  pager.setAttribute('aria-label', 'Management pagination');
+
+  const prevBtn = document.createElement('button');
+  prevBtn.type = 'button';
+  prevBtn.className = 'management__pager-nav';
+  prevBtn.textContent = 'Previous';
+
+  const pages = document.createElement('div');
+  pages.className = 'management__pager-pages';
+
+  const nextBtn = document.createElement('button');
+  nextBtn.type = 'button';
+  nextBtn.className = 'management__pager-nav';
+  nextBtn.textContent = 'Next';
+
+  function updateButtons() {
+    prevBtn.disabled = currentPage === 1;
+    nextBtn.disabled = currentPage === totalPages;
+  }
+
+  function renderPage() {
+    list.textContent = '';
+    pages.textContent = '';
+
+    const start = (currentPage - 1) * PAGE_SIZE;
+    const end = start + PAGE_SIZE;
+    rows.slice(start, end).forEach((row) => list.append(createCard(row)));
+
+    for (let page = 1; page <= totalPages; page += 1) {
+      pages.append(createPaginationButton(page, page, page === currentPage));
+    }
+
+    updateButtons();
+  }
+
+  prevBtn.addEventListener('click', () => {
+    if (currentPage > 1) {
+      currentPage -= 1;
+      renderPage();
+    }
+  });
+
+  nextBtn.addEventListener('click', () => {
+    if (currentPage < totalPages) {
+      currentPage += 1;
+      renderPage();
+    }
+  });
+
+  pages.addEventListener('click', (event) => {
+    const button = event.target.closest('.management__pager-btn');
+    if (!button) return;
+    const selectedPage = Number(button.dataset.page);
+    if (!selectedPage || selectedPage === currentPage) return;
+    currentPage = selectedPage;
+    renderPage();
+  });
+
+  pager.append(prevBtn, pages, nextBtn);
+  block.append(list);
+  if (totalPages > 1) {
+    block.append(pager);
+  }
+
+  renderPage();
+}
+
 export default async function decorate(block) {
   const source = getSourceUrl(block);
   block.textContent = '';
@@ -139,11 +229,7 @@ export default async function decorate(block) {
       return;
     }
 
-    const list = document.createElement('div');
-    list.className = 'management__list';
-    rows.forEach((row) => list.append(createCard(row)));
-
-    block.append(list);
+    renderPaginatedList(block, rows);
   } catch (error) {
     // eslint-disable-next-line no-console
     console.error(error);

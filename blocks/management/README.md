@@ -56,6 +56,13 @@ This block does not publish or subscribe to the Drop-ins event bus.
    - map `Project Name` to title
    - map `Task Name` to subtitle
    - render remaining fields in a `<dl>` details section
+5. Apply client-side pagination with fixed page size of 5 records per page.
+
+### Pagination
+
+- Page size is fixed at `5`.
+- Pagination controls are shown only when total records exceed 5.
+- Users can navigate with `Previous`, `Next`, and page number buttons.
 
 ### Value Handling
 
@@ -71,4 +78,3 @@ This block does not publish or subscribe to the Drop-ins event bus.
 - If request succeeds but no rows are found, the block shows:
   - `No management records found.`
 - Internal keys such as `path`, `url`, `source`, and `image` are excluded from details output.
-

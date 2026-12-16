@@ -10,6 +10,9 @@ Note - Following commands expects local server is running at <http://127.0.0.1:3
 6. Now select respective test to Run from Cypress UI.
 7. To run all tests use `npm run cypress:run`
 
+> Note: Cypress scripts in this repo automatically clear `ELECTRON_RUN_AS_NODE`
+> before launch to avoid Electron startup failures.
+
 ## SaaS vs PaaS
 
 By default, the `cypress:open` and `cypress:run` commands run tests targeting the PaaS commerce environment created for the boilerplate.

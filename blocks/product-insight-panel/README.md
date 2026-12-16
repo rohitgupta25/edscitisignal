@@ -54,7 +54,7 @@ Matches are reduced to the deepest paths and shown as breadcrumbs, for example `
 - **Highlights** (up to 3): sentences from the short and full descriptions, then facts from the product data.
 - **Price**: `prices.final`. When the final price is lower than the regular price, the panel shows *Special price*, the regular price in `<s>` and a *Save n%* badge. Price ranges show "From …".
 - **Stock**: *In stock*, *Out of stock* or *Availability unknown*.
-- **Specifications** (up to 5): populated, relevant `visible_in_pdp` attributes. Commerce system attributes (`ac_*`), empty and placeholder values, and duplicates are skipped.
+- **Specifications** (up to 5): populated, shopper-facing `visible_in_pdp` attributes. Commerce system attributes (`ac_*`), empty and placeholder values, and duplicates are skipped.
 
 ## Completeness score
 
@@ -62,8 +62,17 @@ Matches are reduced to the deepest paths and shown as breadcrumbs, for example `
 | ----------- | ------------------------------------------------------ |
 | Images      | none = 0, one = 15, two or more = 25                   |
 | Description | short description = 10, full description = 15 (max 25) |
-| Attributes  | 5 per populated relevant attribute (max 5 = 25)        |
+| Attributes  | 25 × populated ÷ visible shopper-facing attributes, rounded; *Not applicable* when none are visible |
 | Pricing     | 25 when the final price is greater than zero           |
+
+### Attribute completeness
+
+The score uses only the attributes the merchant marked visible for the product: the `visible_in_pdp` attributes in the PDP drop-in payload. Commerce system attributes (`ac_*`) are never counted as shopper-facing, and each attribute counts once. An attribute is *populated* when it has a real value; empty, whitespace-only and placeholder values such as `N/A`, `-` or `null` don't count.
+
+- **Visible attributes exist:** `round(25 × populated ÷ visible)`. For example, 1 of 1 → 25/25 and 2 of 6 → 8/25.
+- **No visible shopper-facing attributes:** the row shows **Not applicable** (`data-applicable="false"`, no bar). The overall score is rescaled over the other three factors: `round((images + description + pricing) ÷ 75 × 100)`.
+
+No configuration or backend change is involved. To change the result, update the attributes and their storefront visibility in Commerce Admin.
 
 ## States
 

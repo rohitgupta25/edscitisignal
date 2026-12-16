@@ -29,9 +29,11 @@
   },
   "homepage": "https://github.com/hlxsites/aem-boilerplate-commerce#readme",
   "devDependencies": {
+    "@adobe-commerce/commerce-extensibility-tools": "^3.6.0",
     "@adobe/aem-cli": "^16.5.8",
     "@babel/eslint-parser": "7.28.6",
     "@dropins/build-tools": "1.0.1",
+    "eds-commerce-accelerator": "file:../../eds-commerce-accelarator/commerceflow-ai/releases/eds-commerce-accelerator-1.0.0-rc.20.tgz",
     "eslint": "8.57.1",
     "eslint-config-airbnb-base": "15.0.0",
     "eslint-plugin-import": "2.32.0",

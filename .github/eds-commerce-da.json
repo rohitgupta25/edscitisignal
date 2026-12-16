@@ -8,6 +8,18 @@
       "operation": "create",
       "preview": true,
       "conditionalWriteVerified": true
+    },
+    {
+      "path": "/drafts/shop-by-budget.html",
+      "operation": "create",
+      "preview": true,
+      "conditionalWriteVerified": true
+    },
+    {
+      "path": "/drafts/poc-store.html",
+      "operation": "create",
+      "preview": true,
+      "conditionalWriteVerified": true
     }
   ]
 }

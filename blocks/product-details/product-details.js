@@ -26,6 +26,7 @@ import ProductGallery from '@dropins/storefront-pdp/containers/ProductGallery.js
 import ProductGiftCardOptions from '@dropins/storefront-pdp/containers/ProductGiftCardOptions.js';
 
 // Libs
+import { buildBlock, decorateBlock, loadBlock } from '../../scripts/aem.js';
 import {
   rootLink,
   setJsonLd,
@@ -124,6 +125,14 @@ export default async function decorate(block) {
   const $attributes = fragment.querySelector('.product-details__attributes');
 
   block.replaceChildren(fragment);
+
+  // Product Insight Panel: mounted once for every PDP; it reads the current product from pdp/data.
+  if (!document.querySelector('.product-insight-panel')) {
+    const insightPanel = buildBlock('product-insight-panel', '');
+    $attributes.after(insightPanel);
+    decorateBlock(insightPanel);
+    loadBlock(insightPanel).catch((error) => console.error('product-insight-panel failed to load', error));
+  }
 
   const gallerySlots = {
     CarouselThumbnail: (ctx) => {

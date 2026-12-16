@@ -56,6 +56,43 @@
   color: var(--color-neutral-700);
 }
 
+.management .management__pagination {
+  margin-top: 20px;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.management .management__pager-pages {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.management .management__pager-btn,
+.management .management__pager-nav {
+  border: 1px solid var(--color-neutral-400);
+  background: var(--background-color);
+  color: var(--color-neutral-900);
+  border-radius: 6px;
+  padding: 6px 10px;
+  cursor: pointer;
+}
+
+.management .management__pager-btn.is-active {
+  background: var(--color-neutral-900);
+  color: var(--background-color);
+  border-color: var(--color-neutral-900);
+}
+
+.management .management__pager-btn:disabled,
+.management .management__pager-nav:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 @media (max-width: 767px) {
   .management .management__detail {
     grid-template-columns: 1fr;

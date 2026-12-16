@@ -1,5 +1,8 @@
 #!/bin/bash
 
+# Prevent Electron/Cypress boot issues when inherited from parent shell.
+unset ELECTRON_RUN_AS_NODE
+
 # Colors for better output
 RED='\033[0;31m'
 GREEN='\033[0;32m'

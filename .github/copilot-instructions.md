@@ -1,0 +1,9 @@
+<!-- commerceflow:begin -->
+## EDS Commerce Accelerator
+
+EDS Commerce Accelerator is a locally installed npm development package (`eds-commerce-accelerator`), not an MCP server or VS Code extension. When EDS Commerce Accelerator is requested, use the existing terminal from the storefront Git root and run `node node_modules/eds-commerce-accelerator/workflow/cli.js --version` first, before searching tool catalogs. Do not request Computer Use, install anything, or fetch a package to discover the local CLI. If it is missing, report the local installation issue.
+
+Select the EDS Commerce Accelerator agent for storefront tasks. Copilot runs the task in this chat: the agent calls `prepare` before editing and `validate` after editing. It writes the requirement verbatim to `.commerceflow/evidence/session/request.txt` and passes it with `--request-file`; commands are single-line and shell-neutral (bash, zsh or PowerShell 7.3+), with no heredocs. `prepare` discovers the Commerce offering and complexity, and asks any policy or approval question once through the host structured question tool. The agent reuses answers already given and continues in the same interaction. `validate` captures browser evidence itself when a local browser is installed, and reports success only when every acceptance criterion has passing evidence. Never ask the developer to run Accelerator commands, supply run IDs, digests or paths, approve in a terminal, or send a Resume prompt. Never answer a required question yourself or present local confirmation as authenticated approval; stop when authenticated approval is required. AGENTS.md, Adobe Skills and organizational rules always apply.
+
+Historical tracked runs continue only with `task --id RUN_ID` and `report --id RUN_ID`; DA work planned with `--da` stays on that governed path. Never commit, push, merge, publish or deploy.
+<!-- commerceflow:end -->

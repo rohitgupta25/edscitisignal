@@ -10,10 +10,6 @@
   box-sizing: border-box;
 }
 
-.product-compare .product-compare__title {
-  margin: 0 0 var(--spacing-small, 12px);
-}
-
 .product-compare .product-compare__picker {
   margin: 0 0 var(--spacing-medium, 16px);
   padding: var(--spacing-small, 12px) var(--spacing-medium, 16px);

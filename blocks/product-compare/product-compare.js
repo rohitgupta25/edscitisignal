@@ -245,9 +245,10 @@ function buildRow(rowId, heading, products, fill) {
   return row;
 }
 
-function buildTable(products, attributeCodes, labels, status, onRemove, titleId) {
+function buildTable(products, attributeCodes, labels, status, onRemove, headingId) {
   const table = el('table', 'product-compare__table');
-  table.setAttribute('aria-labelledby', titleId);
+  if (headingId) table.setAttribute('aria-labelledby', headingId);
+  else table.setAttribute('aria-label', labels.title);
 
   const head = el('thead');
   const headRow = el('tr');
@@ -299,6 +300,22 @@ function buildTable(products, attributeCodes, labels, status, onRemove, titleId)
   return table;
 }
 
+/**
+ * The page title is authored in DA; reuse the nearest heading before the block as the table name.
+ * @returns {string|null} id of that heading, or null when none is authored
+ */
+function authoredHeadingId(block) {
+  const section = block.closest('.section') ?? block.parentElement;
+  const headings = [...(section?.querySelectorAll('h1, h2, h3, h4, h5, h6') ?? [])]
+    .filter((heading) => !block.contains(heading)
+      // eslint-disable-next-line no-bitwise
+      && (heading.compareDocumentPosition(block) & Node.DOCUMENT_POSITION_FOLLOWING));
+  const heading = headings.at(-1);
+  if (!heading?.textContent.trim()) return null;
+  if (!heading.id) heading.id = `${block.dataset.blockName || 'product-compare'}-heading`;
+  return heading.id;
+}
+
 function renderCompare(block, products, attributeCodes, labels) {
   setState(block, 'ready');
   const available = products.map((product) => product.sku);
@@ -335,7 +352,7 @@ function renderCompare(block, products, attributeCodes, labels) {
     return input;
   });
 
-  const titleId = `${checkboxIdPrefix}-title`;
+  const headingId = authoredHeadingId(block);
 
   const syncPicker = () => {
     writeSelection(key, selection);
@@ -363,7 +380,7 @@ function renderCompare(block, products, attributeCodes, labels) {
       return;
     }
     scroll.replaceChildren(
-      buildTable(selected, attributeCodes, labels, status, onRemove, titleId),
+      buildTable(selected, attributeCodes, labels, status, onRemove, headingId),
     );
   };
 
@@ -394,9 +411,7 @@ function renderCompare(block, products, attributeCodes, labels) {
     });
   });
 
-  const title = el('h2', 'product-compare__title', labels.title);
-  title.id = titleId;
-  block.replaceChildren(title, picker, scroll, status);
+  block.replaceChildren(picker, scroll, status);
   update();
 }
 

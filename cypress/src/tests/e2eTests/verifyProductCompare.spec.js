@@ -89,6 +89,17 @@ describe('Verify Product Compare block', () => {
     });
   });
 
+  it('renders no title of its own and names the table with the DA authored heading', () => {
+    cy.visit(DRAFT_PAGE);
+    cy.get(COMPARE).should('have.attr', 'data-state', 'ready');
+    cy.get(`${COMPARE} h1, ${COMPARE} h2, ${COMPARE} .product-compare__title`).should('not.exist');
+    cy.get('main h1').should('have.length', 1).and('have.text', 'Compare products');
+    cy.get('main h1').invoke('attr', 'id').then((id) => {
+      expect(id, 'authored heading id').to.match(/\S+/);
+      cy.get(`${COMPARE} table`).should('have.attr', 'aria-labelledby', id);
+    });
+  });
+
   it('limits the selection to three products and removes products', () => {
     cy.visit(DRAFT_PAGE);
     cy.get(COMPARE).should('have.attr', 'data-state', 'ready');

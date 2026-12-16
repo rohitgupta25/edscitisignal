@@ -115,7 +115,7 @@ describe('Verify Product Quick Insight Panel block', () => {
       .should('have.attr', 'data-insight-source', 'pdp')
       .and('have.attr', 'data-insight-state', 'ready');
     cy.get('.product-insight-panel .pip-title').should('have.text', 'Iphone 17 Pro');
-    cy.get('.product-insight-panel .pip-score-value').should('have.text', '75%');
+    cy.get('.product-insight-panel .pip-score-value').should('have.text', '100%');
     cy.get('.product-insight-panel .pip-highlights li').should('have.length', 3);
     cy.get('.product-details').should('contain.text', 'Iphone 17 Pro');
 
@@ -134,10 +134,11 @@ describe('Verify Product Quick Insight Panel block', () => {
 
   it('scores the short description 10 points and the full description 15 points', () => {
     [
-      [{ shortDescription: 'A compact everyday product.' }, '10/25', '35%'],
-      [{ description: '<p>Detailed description of the product.</p>' }, '15/25', '40%'],
-      [{ shortDescription: 'Short copy.', description: '<p>Full copy here.</p>' }, '25/25', '50%'],
-      [{ shortDescription: '<p> </p>', description: '<div><br></div>' }, '0/25', '25%'],
+      // No visible attributes: totals are rescaled over images, description and pricing (75).
+      [{ shortDescription: 'A compact everyday product.' }, '10/25', '47%'],
+      [{ description: '<p>Detailed description of the product.</p>' }, '15/25', '53%'],
+      [{ shortDescription: 'Short copy.', description: '<p>Full copy here.</p>' }, '25/25', '67%'],
+      [{ shortDescription: '<p> </p>', description: '<div><br></div>' }, '0/25', '33%'],
     ].forEach(([fields, expected, total]) => {
       visitWithStub(productView(fields));
       factor(STUB_SKU, 'description').should('have.text', expected);
@@ -147,7 +148,7 @@ describe('Verify Product Quick Insight Panel block', () => {
       .should('have.text', 'A product description has not been provided yet.');
   });
 
-  it('scores 5 points per populated relevant attribute and ignores empty, placeholder and duplicate attributes', () => {
+  it('scores attribute completeness from populated visible shopper-facing attributes only', () => {
     visitWithStub(productView({
       attributes: [
         attribute('material', 'Material', 'Cotton'),
@@ -160,12 +161,44 @@ describe('Verify Product Quick Insight Panel block', () => {
         attribute('ac_tax_class', 'AC Tax Class', 'Taxable Goods'),
       ],
     }));
-    factor(STUB_SKU, 'attributes').should('have.text', '10/25');
+    // 6 unique shopper-facing visible attributes (no duplicate, no ac_*), 2 populated: 25×2/6 = 8.
+    factor(STUB_SKU, 'attributes').should('have.text', '8/25');
+    panel(STUB_SKU).find('.pip-score-item[data-factor="attributes"]')
+      .should('have.attr', 'data-applicable', 'true');
+    panel(STUB_SKU).find('.pip-score-value').should('have.text', '33%');
     panel(STUB_SKU).find('.pip-specs li').should('have.length', 2);
     panel(STUB_SKU).find('.pip-spec-label').then(($labels) => {
       expect([...$labels].map((node) => node.textContent)).to.deep.eq(['Material', 'Color']);
     });
     panel(STUB_SKU).find('.pip-spec-value').first().should('have.text', 'Cotton');
+  });
+
+  it('shows Not applicable and rescales the remaining completeness factors to 100% when no shopper-facing attribute is visible', () => {
+    [
+      ['only Commerce system attributes', [
+        attribute('ac_tax_class', 'AC Tax Class', 'Taxable Goods'),
+        attribute('ac_attribute_set', 'AC Attribute Set', 'Default'),
+      ]],
+      ['no attributes at all', []],
+    ].forEach(([, attributes]) => {
+      visitWithStub(productView({ images: images(1), attributes }));
+      panel(STUB_SKU).find('.pip-score-item[data-factor="attributes"]')
+        .should('have.attr', 'data-applicable', 'false');
+      factor(STUB_SKU, 'attributes').should('have.text', 'Not applicable');
+      panel(STUB_SKU).find('.pip-score-item[data-factor="attributes"] .pip-score-bar').should('not.exist');
+      // Images 15 + description 0 + pricing 25 = 40 of 75 → 53%.
+      panel(STUB_SKU).find('.pip-score-value').should('have.text', '53%');
+      panel(STUB_SKU).find('.pip-specs-missing').should('exist');
+    });
+
+    visitWithStub(productView({
+      images: images(2),
+      shortDescription: 'Short copy.',
+      description: '<p>Full copy here.</p>',
+      attributes: [attribute('ac_tax_class', 'AC Tax Class', 'Taxable Goods')],
+    }));
+    factor(STUB_SKU, 'attributes').should('have.text', 'Not applicable');
+    panel(STUB_SKU).find('.pip-score-value').should('have.text', '100%');
   });
 
   it('shows only the top 5 populated relevant attributes as specifications', () => {
@@ -282,8 +315,9 @@ describe('Verify Product Insight Panel on real PDP routes', () => {
   it('mounts exactly one insight panel on every PDP route without product or category configuration', () => {
     PDP_ROUTES.forEach(({ path, sku, category }) => {
       cy.request(path).its('body').then((html) => {
-        expect(html, `${path} content has no authored insight panel, SKU or category`)
-          .not.to.match(/product-insight-panel/);
+        const main = (html.match(/<main>([\s\S]*?)<\/main>/) || [])[1] || '';
+        expect(main, `${path} content has no authored insight panel, SKU or category`)
+          .not.to.match(/class="product-insight-panel/);
       });
       cy.visit(path);
       settledPanel();

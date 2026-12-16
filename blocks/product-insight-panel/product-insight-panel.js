@@ -32,6 +32,7 @@ const LABELS = {
   specialPrice: 'Special price',
   regularPrice: 'Regular price',
   save: 'Save',
+  notApplicable: 'Not applicable',
 };
 
 const FACTORS = [
@@ -97,23 +98,35 @@ function getPrice(product) {
   };
 }
 
-function getRelevantAttributes(product) {
-  const seen = new Set();
+/**
+ * Unique shopper-facing attributes the merchant marked visible for this product.
+ * The PDP drop-in payload only carries visible_in_pdp attributes; ac_* entries are Commerce
+ * system payloads (tax class, inventory, options) and never count as shopper-facing.
+ */
+function getVisibleAttributes(product) {
+  const byKey = new Map();
   const list = Array.isArray(product?.attributes) ? product.attributes : [];
-  return list.reduce((acc, attribute) => {
+  list.forEach((attribute) => {
     const id = String(attribute?.id ?? '').trim().toLowerCase();
     const label = htmlToText(String(attribute?.label ?? ''));
-    // ac_* attributes are Commerce system payloads (tax class, inventory, options), not specs.
-    if (id.startsWith('ac_') || typeof attribute?.value === 'object') return acc;
+    if (!label || id.startsWith('ac_') || typeof attribute?.value === 'object') return;
     const value = htmlToText(String(attribute?.value ?? ''));
-    if (!label || !isPopulated(value)) return acc;
+    const populated = isPopulated(value);
     const key = id || label.toLowerCase();
-    if (seen.has(key) || seen.has(label.toLowerCase())) return acc;
-    seen.add(key);
-    seen.add(label.toLowerCase());
-    acc.push({ label, value });
-    return acc;
-  }, []);
+    const existing = byKey.get(key) ?? byKey.get(label.toLowerCase());
+    if (existing) {
+      if (!existing.populated && populated) Object.assign(existing, { value, populated });
+      return;
+    }
+    const entry = { label, value, populated };
+    byKey.set(key, entry);
+    byKey.set(label.toLowerCase(), entry);
+  });
+  return [...new Set(byKey.values())];
+}
+
+function getRelevantAttributes(product) {
+  return getVisibleAttributes(product).filter(({ populated }) => populated);
 }
 
 function getImages(product) {
@@ -124,7 +137,8 @@ function scoreProduct(product) {
   const imageCount = getImages(product).length;
   const shortText = htmlToText(product?.shortDescription);
   const fullText = htmlToText(product?.description);
-  const attributes = getRelevantAttributes(product);
+  const visibleAttributes = getVisibleAttributes(product);
+  const populatedAttributes = visibleAttributes.filter(({ populated }) => populated).length;
   const price = getPrice(product);
 
   let images = 0;
@@ -134,11 +148,16 @@ function scoreProduct(product) {
   const scores = {
     images,
     description: (isPopulated(shortText) ? 10 : 0) + (isPopulated(fullText) ? 15 : 0),
-    attributes: Math.min(attributes.length, MAX_SPECS) * 5,
+    // null = not applicable: no shopper-facing attribute is marked visible for this product.
+    attributes: visibleAttributes.length
+      ? Math.round((MAX_FACTOR * populatedAttributes) / visibleAttributes.length)
+      : null,
     pricing: price && price.value > 0 ? MAX_FACTOR : 0,
   };
-  const total = Object.values(scores).reduce((sum, value) => sum + value, 0);
-  return { scores, total: Math.max(0, Math.min(100, Math.round(total))) };
+  const applicable = Object.values(scores).filter((value) => value !== null);
+  const earned = applicable.reduce((sum, value) => sum + value, 0);
+  const total = Math.round((earned / (applicable.length * MAX_FACTOR)) * 100);
+  return { scores, total: Math.max(0, Math.min(100, total)) };
 }
 
 function getHighlights(product) {
@@ -203,6 +222,16 @@ function renderSummary(product, { scores, total }) {
   FACTORS.forEach(({ key, label }) => {
     const item = el('li', 'pip-score-item');
     item.dataset.factor = key;
+    if (scores[key] === null) {
+      item.dataset.applicable = 'false';
+      item.append(
+        el('span', 'pip-score-item-label', label),
+        el('span', 'pip-score-item-value pip-score-item-na', LABELS.notApplicable),
+      );
+      breakdown.append(item);
+      return;
+    }
+    item.dataset.applicable = 'true';
     const bar = el('span', 'pip-score-bar');
     bar.setAttribute('aria-hidden', 'true');
     const fill = el('span', 'pip-score-bar-fill');

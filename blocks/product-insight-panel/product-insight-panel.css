@@ -1,0 +1,428 @@
+@property --pip-score-progress {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+
+.product-insight-panel {
+  --pip-accent: var(--color-brand-500, #3b63fb);
+  --pip-accent-soft: var(--color-informational-200, #e8eefe);
+  --pip-surface: var(--color-neutral-50, #fff);
+  --pip-border: var(--color-neutral-300, #e1e1e1);
+  --pip-muted: var(--color-neutral-700, #666);
+  --pip-radius: var(--shape-border-radius-3, 12px);
+
+  display: block;
+  container: pip-panel / inline-size;
+  margin: var(--spacing-big, 32px) 0;
+  font: var(--type-body-1-default-font);
+  color: var(--color-neutral-800, #3d3d3d);
+}
+
+.product-insight-panel .pip-header {
+  margin-bottom: var(--spacing-medium, 16px);
+}
+
+.product-insight-panel .pip-eyebrow {
+  margin: 0;
+  font: var(--type-details-overline-font);
+  letter-spacing: var(--type-details-overline-letter-spacing);
+  text-transform: uppercase;
+  color: var(--pip-accent);
+}
+
+.product-insight-panel .pip-title {
+  margin: var(--spacing-xxsmall, 4px) 0 0;
+  font: var(--type-headline-2-default-font);
+  letter-spacing: var(--type-headline-2-default-letter-spacing);
+  color: var(--color-neutral-900, #222);
+  overflow-wrap: anywhere;
+}
+
+.product-insight-panel .pip-title:focus-visible {
+  outline: 2px solid var(--pip-accent);
+  outline-offset: 2px;
+}
+
+.product-insight-panel .pip-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--spacing-medium, 16px);
+}
+
+.product-insight-panel .pip-details {
+  display: grid;
+  gap: var(--spacing-medium, 16px);
+  align-content: start;
+  min-width: 0;
+}
+
+.product-insight-panel .pip-card {
+  min-width: 0;
+  padding: var(--spacing-medium, 16px);
+  border: var(--shape-border-width-1, 1px) solid var(--pip-border);
+  border-radius: var(--pip-radius);
+  background: var(--pip-surface);
+  box-shadow: var(--shape-shadow-1, 0 1px 3px rgb(0 0 0 / 8%));
+  animation: pip-rise 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--pip-index, 0) * 90ms);
+  transition: box-shadow 200ms ease, translate 200ms ease;
+}
+
+.product-insight-panel .pip-card:hover {
+  box-shadow: var(--shape-shadow-2, 0 4px 12px rgb(0 0 0 / 12%));
+  translate: 0 -2px;
+}
+
+.product-insight-panel .pip-card-title {
+  margin: 0 0 var(--spacing-small, 8px);
+  font: var(--type-headline-3-default-font);
+  letter-spacing: var(--type-headline-3-default-letter-spacing);
+  color: var(--color-neutral-900, #222);
+}
+
+/* Score */
+.product-insight-panel .pip-score {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-medium, 16px);
+}
+
+.product-insight-panel .pip-score-ring {
+  --pip-score-progress: var(--pip-score, 0);
+
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background:
+    radial-gradient(closest-side, var(--pip-surface) 80%, transparent 81% 100%),
+    conic-gradient(
+      var(--pip-accent) calc(var(--pip-score-progress) * 1%),
+      var(--pip-accent-soft) 0
+    );
+  animation: pip-score-fill 900ms cubic-bezier(0.22, 1, 0.36, 1) 150ms both;
+}
+
+.product-insight-panel .pip-score-value {
+  position: relative;
+  font: var(--type-headline-2-strong-font);
+  color: var(--color-neutral-900, #222);
+}
+
+.product-insight-panel .pip-score-text p {
+  margin: 0;
+}
+
+.product-insight-panel .pip-score-title {
+  font: var(--type-body-2-strong-font);
+  color: var(--color-neutral-900, #222);
+}
+
+.product-insight-panel .pip-score-tone {
+  font: var(--type-body-2-default-font);
+  color: var(--pip-muted);
+}
+
+.product-insight-panel .pip-score-breakdown {
+  display: grid;
+  gap: var(--spacing-xsmall, 8px);
+  margin: var(--spacing-medium, 16px) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.product-insight-panel .pip-score-item {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--spacing-xxsmall, 4px) var(--spacing-small, 8px);
+  font: var(--type-body-2-default-font);
+}
+
+.product-insight-panel .pip-score-item-value {
+  font: var(--type-body-2-strong-font);
+  font-variant-numeric: tabular-nums;
+}
+
+.product-insight-panel .pip-score-bar {
+  grid-column: 1 / -1;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--color-neutral-200, #f0f0f0);
+}
+
+.product-insight-panel .pip-score-bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--pip-accent);
+  transform: scaleX(var(--pip-factor, 0));
+  transform-origin: left;
+  animation: pip-bar-fill 800ms cubic-bezier(0.22, 1, 0.36, 1) 250ms both;
+}
+
+/* Price and stock */
+.product-insight-panel .pip-commerce {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--spacing-small, 8px);
+  margin-top: var(--spacing-medium, 16px);
+  padding-top: var(--spacing-medium, 16px);
+  border-top: var(--shape-border-width-1, 1px) solid var(--pip-border);
+}
+
+.product-insight-panel .pip-commerce-label {
+  display: block;
+  font: var(--type-details-caption-2-font);
+  color: var(--pip-muted);
+}
+
+.product-insight-panel .pip-price,
+.product-insight-panel .pip-stock {
+  margin: var(--spacing-xxsmall, 4px) 0 0;
+  font: var(--type-body-1-strong-font);
+  color: var(--color-neutral-900, #222);
+  overflow-wrap: anywhere;
+}
+
+.product-insight-panel .pip-price-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-xxsmall, 4px) var(--spacing-xsmall, 8px);
+  margin: var(--spacing-xxsmall, 4px) 0 0;
+}
+
+.product-insight-panel .pip-price-regular {
+  font: var(--type-body-2-default-font);
+  color: var(--pip-muted);
+}
+
+.product-insight-panel .pip-price-badge {
+  padding: 0 6px;
+  border-radius: var(--shape-border-radius-1, 3px);
+  background: var(--color-positive-200, #e6f4ea);
+  font: var(--type-details-caption-2-font);
+  color: var(--color-positive-800, #0d5b2b);
+}
+
+.product-insight-panel .pip-price-missing {
+  font: var(--type-body-2-default-font);
+  color: var(--pip-muted);
+}
+
+.product-insight-panel .pip-stock::before {
+  content: '';
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 6px;
+  border-radius: 50%;
+  vertical-align: middle;
+  background: var(--color-neutral-500, #8f8f8f);
+}
+
+.product-insight-panel .pip-stock[data-stock='in']::before {
+  background: var(--color-positive-500, #24a148);
+}
+
+.product-insight-panel .pip-stock[data-stock='out']::before {
+  background: var(--color-alert-500, #d10000);
+}
+
+/* Highlights and specs */
+.product-insight-panel .pip-highlights,
+.product-insight-panel .pip-specs {
+  display: grid;
+  gap: var(--spacing-xsmall, 8px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.product-insight-panel .pip-highlights li {
+  position: relative;
+  padding-left: 28px;
+  overflow-wrap: anywhere;
+}
+
+.product-insight-panel .pip-highlights li::before {
+  content: '✓';
+  position: absolute;
+  top: 0.2em;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  font-size: 11px;
+  line-height: 1;
+  color: var(--pip-surface);
+  background: var(--pip-accent);
+}
+
+.product-insight-panel .pip-specs li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--spacing-small, 8px);
+  padding-bottom: var(--spacing-xsmall, 8px);
+  border-bottom: var(--shape-border-width-1, 1px) dashed var(--pip-border);
+}
+
+.product-insight-panel .pip-specs li:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.product-insight-panel .pip-spec-label {
+  color: var(--pip-muted);
+}
+
+.product-insight-panel .pip-spec-value {
+  font: var(--type-body-1-strong-font);
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.product-insight-panel .pip-note {
+  margin: var(--spacing-xsmall, 8px) 0 0;
+  font: var(--type-body-2-default-font);
+  color: var(--pip-muted);
+}
+
+/* States */
+.product-insight-panel .pip-message {
+  margin: 0;
+  padding: var(--spacing-medium, 16px);
+  border-radius: var(--pip-radius);
+  background: var(--color-neutral-100, #fafafa);
+  color: var(--pip-muted);
+}
+
+.product-insight-panel .pip-loading {
+  background: linear-gradient(
+    90deg,
+    var(--color-neutral-100, #fafafa) 25%,
+    var(--color-neutral-200, #f0f0f0) 50%,
+    var(--color-neutral-100, #fafafa) 75%
+  );
+  background-size: 200% 100%;
+  animation: pip-shimmer 1.4s linear infinite;
+}
+
+.product-insight-panel .pip-error {
+  background: var(--color-alert-200, #ffebeb);
+  color: var(--color-alert-800, #8a0000);
+}
+
+.product-insight-panel .pip-retry {
+  margin-top: var(--spacing-small, 8px);
+}
+
+/* Identity and categories */
+.product-insight-panel .pip-sku {
+  margin: var(--spacing-xxsmall, 4px) 0 0;
+  font: var(--type-details-caption-1-font);
+  letter-spacing: var(--type-details-caption-1-letter-spacing);
+  color: var(--pip-muted);
+  overflow-wrap: anywhere;
+}
+
+.product-insight-panel .pip-categories {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-xsmall, 8px);
+  margin-top: var(--spacing-small, 8px);
+}
+
+.product-insight-panel .pip-categories-label {
+  font: var(--type-details-caption-2-font);
+  color: var(--pip-muted);
+}
+
+.product-insight-panel .pip-categories .pip-note {
+  margin: 0;
+}
+
+.product-insight-panel .pip-category-path {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 0;
+  padding: var(--spacing-xxsmall, 4px) var(--spacing-small, 8px);
+  border-radius: 999px;
+  background: var(--pip-accent-soft);
+  list-style: none;
+  font: var(--type-body-2-default-font);
+  color: var(--color-neutral-900, #222);
+}
+
+.product-insight-panel .pip-category-path li + li::before {
+  content: '›';
+  margin: 0 6px;
+  color: var(--pip-muted);
+}
+
+.product-insight-panel .pip-category-path li:last-child {
+  font: var(--type-body-2-strong-font);
+}
+
+/* Sized by the panel's own width: stacked as a PDP sidebar, two columns when wide. */
+@container pip-panel (min-width: 720px) {
+  .product-insight-panel .pip-layout {
+    grid-template-columns: minmax(280px, 2fr) minmax(0, 3fr);
+    align-items: start;
+  }
+}
+
+/* Transform-only entrance keeps text at full contrast throughout the animation. */
+@keyframes pip-rise {
+  from {
+    transform: translateY(14px) scale(0.98);
+  }
+
+  to {
+    transform: none;
+  }
+}
+
+@keyframes pip-score-fill {
+  from {
+    --pip-score-progress: 0;
+  }
+}
+
+@keyframes pip-bar-fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes pip-shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .product-insight-panel .pip-card,
+  .product-insight-panel .pip-score-ring,
+  .product-insight-panel .pip-score-bar-fill,
+  .product-insight-panel .pip-loading {
+    animation: none;
+  }
+
+  .product-insight-panel .pip-card {
+    transition: none;
+  }
+
+  .product-insight-panel .pip-card:hover {
+    translate: none;
+  }
+}
